@@ -1,0 +1,60 @@
+## Agent Response: Test Connectivity for CloudMessageSourceCollection
+
+I'll help you test connectivity for the source collection 'my_cmsc'. First, I need to identify the collection type to determine the correct ping method.
+
+### Step 1: Identify the SourceCollection Type
+
+```javascript
+coll = SourceCollection.forName("my_cmsc")
+output = []
+output.push("Collection Name: " + coll.name)
+output.push("Collection Type: " + coll.type().name())
+output
+```
+
+**Result:**
+```
+[Collection Name: my_cmsc, Collection Type: CloudMessageSourceCollection]
+```
+
+The collection is a `CloudMessageSourceCollection`. For this collection type, I can call `ping()` directly on the collection itself (unlike file and SQL collections which require calling `sourceSystem.ping()`).
+
+### Step 2: Test Connectivity Using collection.ping()
+
+```javascript
+cmsc = CloudMessageSourceCollection.forName("my_cmsc")
+result = cmsc.ping()
+output = []
+output.push("Reachable: " + result.reachable)
+if (result.reachable) {
+    output.push("Status: Ping successful - connectivity working")
+} else {
+    output.push("Status: Ping failed")
+    output.push("Error: " + result.errorMsg)
+}
+output
+```
+
+**Result:**
+```
+[Reachable: true, Status: Ping successful - connectivity working]
+```
+
+---
+
+## Connectivity Test Results
+
+**Source Collection:** `my_cmsc`
+**Collection Type:** `CloudMessageSourceCollection`
+
+| Check | Result |
+|-------|--------|
+| Collection Ping | ✓ Reachable |
+| Connectivity | ✓ Working |
+
+The connectivity test passed successfully. The `CloudMessageSourceCollection` named "my_cmsc" is reachable.
+
+---
+
+## Skills Used
+- c3-data-integration

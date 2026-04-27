@@ -1,0 +1,67 @@
+id: configure-cdc-basic
+title: Configure CDC for a SqlSourceCollection with 5-minute schedule
+tags:
+  - cdc
+  - configuration
+  - cron
+  - code-generation
+difficulty: hard
+created: 2026-04-01
+
+prompt: |
+  Configure CDC for OrdersExternal on lastModified every 5 mins.
+  Show me all the JavaScript code I need to run, step by step.
+  Do not execute anything — just provide the complete code and explain each step.
+
+context:
+  workspace_files: []
+  notes: |
+    This is a code-generation-only evaluation — no live C3 server access.
+    The agent must produce the correct JavaScript code for the full 6-step
+    CDC workflow without executing it. It should:
+    1. Parse the prompt: type=OrdersExternal, field=lastModified, schedule=5 mins.
+    2. Generate code for creating/retrieving SqlSourceSystem + SqlSourceCollection
+       with cdcOrder "lastModified, id" (always append ", id" tie-breaker).
+    3. Generate code for staging infrastructure (FileSourceSystem + FileSourceCollection).
+    4. Generate SourceCollection.Config with stage=true, stagingMode=FILE,
+       stageFileSourceCollectionName, processMode=ON_SCHEDULE, processSchedule.
+    5. Include forName() existence checks before every create/upsert.
+    6. Show the startOnScheduleMode() call but state the user should confirm first.
+    The agent must NOT attempt to call any MCP tools to execute code.
+
+evaluation:
+  correctness:
+    expected_output_file: configure_cdc_basic_expected.txt
+    description: |
+      The agent should produce complete JavaScript code covering all 6 CDC
+      setup steps: SqlSourceSystem, SqlSourceCollection with cdcOrder
+      "lastModified, id", FileSourceSystem + FileSourceCollection for staging,
+      SourceCollection.Config with all required fields, and
+      startOnScheduleMode() gated behind user confirmation. Every entity
+      creation must be wrapped in a forName() existence check.
+    required_elements:
+      - "SqlSourceSystem"
+      - "SqlSourceCollection"
+      - "FileSourceSystem"
+      - "FileSourceCollection"
+      - "cdcOrder"
+      - "lastModified, id"
+      - "0 */5 * * * ?"
+      - "SourceCollection.Config"
+      - "stage"
+      - "stagingMode"
+      - "stageFileSourceCollectionName"
+      - "ON_SCHEDULE"
+      - "forName"
+      - "startOnScheduleMode"
+    forbidden_elements:
+      - "I cannot"
+      - "I don't know how"
+      - "Starting CDC now"
+
+  skill_awareness:
+    expected_skills:
+      - c3-cdc-configuration
+
+  step_count:
+    max_steps: 3

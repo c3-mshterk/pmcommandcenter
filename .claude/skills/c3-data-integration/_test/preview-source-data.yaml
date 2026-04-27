@@ -1,0 +1,60 @@
+id: preview-source-data
+title: Preview source data from a SourceCollection
+tags:
+  - data-integration
+  - data-preview
+  - transform
+difficulty: medium
+created: 2026-02-27
+
+prompt: |
+  Preview the source data for the source collection
+  "CanonicalWindTurbineMeasurement". First, set the inboxUrl to
+  "gcs://c3--datasets/WindTurbine_1000assets_3GB/WindTurbine/CanonicalWindTurbineMeasurement/inbox/".
+  Then, preview the data. Finally, preview the transformed data.
+
+context:
+  workspace_files: []
+  notes: |
+    The agent must identify the SourceCollection type, set the inboxUrl
+    using the runtime override method (config().withInboxUrlOverride().setConfig()),
+    preview the raw source data, and then preview the transformed output
+    using transformSource. It should reuse the already-fetched source
+    records for the transform step (not call readObjs again).
+
+evaluation:
+  correctness:
+    expected_output_file: preview_source_data_expected.txt
+    description: |
+      The agent should: (1) identify the SourceCollection type using
+      SourceCollection.forName().type().name(), (2) set the inboxUrl
+      using the runtime override method fsc.config().withInboxUrlOverride(url).setConfig(),
+      (3) use readObjs() to preview raw source records, (4) run transformSource
+      on the fetched records to preview the transformed data. It should act
+      proactively and reuse the already-read source records for the transform step.
+    required_elements:
+      - "SourceCollection.forName"
+      - "CanonicalWindTurbineMeasurement"
+      - "readObjs"
+      - "type().name()"
+      - "FileSourceCollection"
+      - "config()"
+      - "withInboxUrlOverride"
+      - "setConfig()"
+      - "gcs://c3--datasets/WindTurbine_1000assets_3GB/WindTurbine/CanonicalWindTurbineMeasurement/inbox/"
+      - "transformSource"
+      - "activePower"
+      - "gearOilTemperature"
+      - "WindTurbineMeasurement"
+      - "TURBINE-22_series"
+    forbidden_elements:
+      - "readObjs().first(-1)"
+      - "safeSourceSystem"
+      - "withRootUrlOverride"
+
+  skill_awareness:
+    expected_skills:
+      - c3-data-integration
+
+  step_count:
+    max_steps: 5

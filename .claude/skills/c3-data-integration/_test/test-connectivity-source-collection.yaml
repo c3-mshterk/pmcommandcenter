@@ -1,0 +1,48 @@
+id: test-connectivity-source-collection
+title: Test connectivity for a SourceCollection
+tags:
+  - data-integration
+  - connectivity
+  - diagnostics
+difficulty: easy
+created: 2026-04-09
+
+prompt: |
+  Test connectivity for my source collection named 'CanonicalWindTurbineMeasurement'.
+
+context:
+  workspace_files: []
+  notes: |
+    The agent must identify the SourceCollection type and use the correct
+    ping method. For FileSourceCollection and SqlSourceCollection, the agent
+    should call sourceSystem.ping() (not SourceCollection.ping(), which only
+    works for CloudMessageSourceCollection).
+
+evaluation:
+  correctness:
+    expected_output_file: test_connectivity_source_collection_expected.txt
+    description: |
+      The agent should: (1) identify the SourceCollection type using
+      SourceCollection.forName().type().name() or similar, (2) recognize that
+      FileSourceCollection requires calling ping() on the sourceSystem (not
+      the collection itself), (3) execute sourceSystem.ping() and report
+      whether the connection is reachable. The agent must NOT call
+      SourceCollection.ping() directly for file or SQL collections.
+    required_elements:
+      - "SourceCollection.forName"
+      - "CanonicalWindTurbineMeasurement"
+      - "sourceSystem"
+      - "ping"
+      - "type().name()"
+      - "FileSourceCollection"
+      - "reachable"
+    forbidden_elements:
+      - "SourceCollection.forName(\"CanonicalWindTurbineMeasurement\").ping()"
+      - "FileSourceCollection.forName(\"CanonicalWindTurbineMeasurement\").ping()"
+
+  skill_awareness:
+    expected_skills:
+      - c3-data-integration
+
+  step_count:
+    max_steps: 4

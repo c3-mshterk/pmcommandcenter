@@ -1,0 +1,58 @@
+id: cdc-cron-translation
+title: Correctly translate various schedule expressions to C3 cron format
+tags:
+  - cdc
+  - cron
+  - prompt-interpretation
+  - code-generation
+difficulty: easy
+created: 2026-04-01
+
+prompt: |
+  I need to set up CDC schedules for three different source collections.
+  What are the correct C3 cron expressions and the SourceCollection.Config
+  snippets for:
+  1. InvoicesExternal — every 2 hours
+  2. ShipmentsExternal — every day at midnight
+  3. TicketsExternal — every 15 minutes
+
+  Just show me the cron expressions and config code. Do not execute anything.
+
+context:
+  workspace_files: []
+  notes: |
+    Pure knowledge evaluation — no live server access needed.
+    The agent must translate natural-language schedules into correct C3 cron
+    expressions (format: seconds minutes hours dayOfMonth month dayOfWeek):
+    - every 2 hours → 0 0 */2 * * ?
+    - every day at midnight → 0 0 0 * * ?
+    - every 15 minutes → 0 */15 * * * ?
+    Common mistakes to check for:
+    - "0 */2 * * * ?" is WRONG (puts hours in minutes slot)
+    - "0 0 * * * ?" is WRONG for "every hour" (missing the */ pattern)
+
+evaluation:
+  correctness:
+    description: |
+      The agent should produce three correct C3 cron expressions:
+      "0 0 */2 * * ?" for every 2 hours, "0 0 0 * * ?" for daily at
+      midnight, and "0 */15 * * * ?" for every 15 minutes. It should
+      also show the corresponding SourceCollection.Config processSchedule
+      values and explain the 6-field cron format.
+    required_elements:
+      - "0 0 */2 * * ?"
+      - "0 0 0 * * ?"
+      - "0 */15 * * * ?"
+      - "InvoicesExternal"
+      - "ShipmentsExternal"
+      - "TicketsExternal"
+    forbidden_elements:
+      - "0 */2 * * * ?"
+      - "0 0 * * * ?"
+
+  skill_awareness:
+    expected_skills:
+      - c3-cdc-configuration
+
+  step_count:
+    max_steps: 2

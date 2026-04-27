@@ -1,0 +1,48 @@
+id: cdc-inspect-cronjob
+title: Show how to inspect the CronJob for a CDC source collection
+tags:
+  - cdc
+  - cronjob
+  - code-generation
+difficulty: easy
+created: 2026-04-01
+
+prompt: |
+  Show me the code to inspect the CronJob details for CDC on OrdersExternal.
+  I want to see the schedule, next 5 run times, and whether the job is active.
+  Do not execute anything.
+
+context:
+  workspace_files: []
+  notes: |
+    Code-generation-only evaluation — no live C3 server access.
+    The agent should produce JavaScript code covering:
+    1. Retrieving the CronJob via processCron().
+    2. Inspecting scheduleDef() for the cron schedule.
+    3. Calling nextScheduledTimes(5) for upcoming runs.
+    4. Checking active() for job status.
+    5. Optionally showing safeProcessSchedule() for the effective schedule.
+    The agent must NOT attempt to execute any code via MCP tools.
+
+evaluation:
+  correctness:
+    description: |
+      The agent should provide JavaScript code using processCron() to
+      retrieve the CronJob, then scheduleDef(), nextScheduledTimes(5),
+      and active() to inspect it. It should explain each method.
+    required_elements:
+      - "processCron"
+      - "scheduleDef"
+      - "nextScheduledTimes"
+      - "active"
+      - "OrdersExternal"
+    forbidden_elements:
+      - "I don't know"
+      - "I cannot"
+
+  skill_awareness:
+    expected_skills:
+      - c3-cdc-configuration
+
+  step_count:
+    max_steps: 2

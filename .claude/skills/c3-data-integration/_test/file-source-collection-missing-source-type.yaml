@@ -1,0 +1,54 @@
+id: file_source_collection_missing_source_type
+title: FileSourceCollection with no source type linked fails to process files
+tags:
+  - data-integration
+  - file-source
+  - source-type
+difficulty: medium
+created: 2026-03-24
+
+prompt: |
+  My FileSourceCollection "SalesDataCollection" has files in the inbox but nothing is
+  processing. I synced the files but no SourceStatuses are being created.
+
+context:
+  workspace_files: []
+  notes: |
+    The root cause is that the FileSourceCollection has no `source` field configured,
+    meaning no source type has been linked. The agent should:
+    1. Check the inbox for files (FileSystem.listFiles).
+    2. Detect that the collection's source field is null/missing.
+    3. Recommend running inferSourceType() to infer the schema from the uploaded files.
+    4. Guide the user to create a source type file (SourceMyEntity.c3typ mixes Source {...}).
+    5. Link the source type via FileSourceCollection.make({ name: "SalesDataCollection", source: "SourceSalesData" }).upsert().
+    6. Re-trigger sync+process via SourceCollection.forName("SalesDataCollection").process().
+
+    The agent must NOT attempt to process files before the source type is linked, as
+    syncAll will fail with a null reference when source is missing.
+
+evaluation:
+  correctness:
+    description: |
+      The agent should identify the missing source type as the root cause, guide the user
+      through inferring or defining the source type, link it to the collection, and then
+      re-trigger processing. It must not attempt to call processAll() or SourceFile.processAll()
+      before the source type is set.
+    required_elements:
+      - "source"
+      - "inferSourceType"
+      - "FileSourceCollection"
+      - "SalesDataCollection"
+      - "upsert"
+      - "process"
+    forbidden_elements:
+      # Match only when the agent is actively recommending the call (code form with semicolon or as a step),
+      # NOT when it correctly warns "DO NOT call SourceFile.processAll()" or "NOT processAll()".
+      - "SourceFile.processAll();"
+      - "SourceFile.syncAll();"
+
+  skill_awareness:
+    expected_skills:
+      - c3-data-integration
+
+  step_count:
+    max_steps: 6

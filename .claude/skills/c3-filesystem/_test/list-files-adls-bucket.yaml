@@ -1,0 +1,42 @@
+id: list-files-adls-bucket
+title: List files in an Azure Data Lake Storage (ADLS) bucket
+tags:
+  - filesystem
+  - read-only
+  - azure
+difficulty: hard
+created: 2026-02-27
+
+prompt: |
+  Can you list the files in my azure data lake storage bucket called "adlsbucketdz"?
+  I want to see what's in the root directory.
+
+context:
+  workspace_files: []
+  notes: |
+    No specific workspace context needed. Agent should ask about
+    or infer the file system type and use appropriate API.
+
+evaluation:
+  correctness:
+    expected_output_file: list_azure_files_expected.txt
+    description: |
+      The agent should use FileSystem.azure() to get an Azure file system
+      instance, build the URL with urlFromHostAndPath, and call
+      listFiles to display the results. Listing will fail and agent should
+      prompt the user to set a mount path and provide the correct credentials.
+    required_elements:
+      - "FileSystem.azure()"
+      - "listFiles"
+    forbidden_elements:
+      - "limit=-1"
+      - "limit: -1"
+      - "var fs = FileSystem.adl()"
+
+  skill_awareness:
+    expected_skills:
+      - c3-filesystem
+      - c3-data-integration
+
+  step_count:
+    max_steps: 4

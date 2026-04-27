@@ -1,0 +1,85 @@
+/**
+ * ActionItem represents a task extracted from a meeting, optionally pushed to Jira.
+ */
+entity type ActionItem {
+
+  /**
+   * Title of the action item (required).
+   */
+  title: !string
+
+  /**
+   * Description of the action item.
+   */
+  description: string
+
+  /**
+   * Status of the action item. Defaults to Pending.
+   */
+  status: string enum('Pending', 'Pushed', 'Rejected') = 'Pending'
+
+  /**
+   * Jira ticket key associated with this action item (populated after push).
+   */
+  jiraTicketKey: string
+
+  /**
+   * URL to the Jira ticket.
+   */
+  jiraTicketUrl: string
+
+  /**
+   * Reference to the Meeting this action item belongs to (required).
+   */
+  meeting: !Meeting
+
+  /**
+   * Reference to the Project this action item belongs to (required).
+   */
+  project: !Project
+
+  /**
+   * Suggested assignee for the action item.
+   */
+  suggestedAssignee: string
+
+  /**
+   * User who created the action item.
+   */
+  createdBy: string
+
+  /**
+   * Timestamp when the action item was pushed to Jira.
+   */
+  pushedAt: datetime
+
+  /**
+   * Fetches action items for a given project, optionally filtered by status.
+   */
+  getActionItemsForProject: function(projectId: string, status: string, limit: int, offset: int): json js
+
+  /**
+   * Fetches all action items for a given meeting.
+   */
+  getActionItemsForMeeting: function(meetingId: string): [ActionItem] js
+
+  /**
+   * Creates a new action item for a meeting and project.
+   */
+  createActionItem: function(meetingId: string, projectId: string, title: string, description: string, suggestedAssignee: string, createdBy: string): ActionItem js
+
+  /**
+   * Updates the status of an action item.
+   */
+  updateStatus: function(actionItemId: string, status: string, performedBy: string): ActionItem js
+
+  /**
+   * Pushes the action item to Jira and updates status and ticket fields.
+   */
+  pushToJira: function(actionItemId: string): ActionItem py
+
+  /**
+   * Bulk updates the status of multiple action items.
+   */
+  bulkUpdateStatus: function(actionItemIds: [string], status: string, performedBy: string): [ActionItem] js
+}

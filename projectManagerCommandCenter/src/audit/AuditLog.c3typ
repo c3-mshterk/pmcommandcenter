@@ -1,0 +1,56 @@
+/**
+ * AuditLog entity type for tracking all create/update/delete operations across the application.
+ * This type is append-only — records are only created, never updated or deleted.
+ */
+entity type AuditLog {
+
+  /**
+   * The name of the entity type that was modified.
+   */
+  entityType: !string
+
+  /**
+   * The unique identifier of the entity instance that was modified.
+   */
+  entityId: !string
+
+  /**
+   * The action performed (CREATE, UPDATE, or DELETE).
+   */
+  action: !string enum('CREATE', 'UPDATE', 'DELETE')
+
+  /**
+   * The identifier of the user or system that performed the action.
+   */
+  performedBy: !string
+
+  /**
+   * The timestamp when the action was performed.
+   */
+  performedAt: !datetime
+
+  /**
+   * Additional details about the operation (e.g., before/after values).
+   */
+  details: json
+
+  /**
+   * Logs a new audit action and persists it.
+   */
+  logAction: function(entityType: !string, entityId: !string, action: !string, performedBy: !string, details: json): AuditLog js
+
+  /**
+   * Retrieves audit logs for a specific entity type and entity ID.
+   */
+  getLogsForEntity: function(entityType: !string, entityId: !string, limit: int, offset: int): json js
+
+  /**
+   * Retrieves all audit logs across the application.
+   */
+  getAllLogs: function(limit: int, offset: int): json js
+
+  /**
+   * Retrieves audit logs for actions performed by a specific user.
+   */
+  getLogsByUser: function(userId: !string, limit: int, offset: int): json js
+}

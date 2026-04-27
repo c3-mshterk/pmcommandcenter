@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "C3AI-shterk-projectmanagercommandcenter": {
+      "type": "http",
+      "url": "https://apps.c3ci.cloud/shterk/projectmanagercommandcenter/mcp/server",
+      "headers": {
+        "Authorization": "C3Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzUxMiJ9.eyJhcHAiOiJhcHBzLXNodGVyay1wcm9qZWN0bWFuYWdlcmNvbW1hbmRjZW50ZXIiLCJpc3MiOiJjMy5haSIsImdyb3VwcyI6WyJDMy5BcHBBZG1pbiIsIkMzLkVudkFkbWluIl0sInNpZCI6MSwiYXVkIjoiYzMuYWkiLCJpZHAiOiIiLCJjM2dyb3VwcyI6WyJDMy5BcHBBZG1pbiIsIkMzLkVudkFkbWluIl0sImlkcHVzZXJpZCI6Imh2akhpLUUzMGpxcHljV19yc1owV2FrbjJWQmpXakZjN0RhbmIya2c5SDAiLCJpZHBncm91cHMiOiJ7XCJPaWRjSWRwQ29uZmlnOjphcHBzLmMzY2kuY2xvdWRcIjpbXCJkZXYuT2lkY0RlZmF1bHRHcm91cFwiXX0iLCJzc2lkeCI6IiIsIm5hbWUiOiJNYXJrIFNodGVyayIsInNzZXEiOjEsImlkIjoiTWFyay5TaHRlcmtAYzMuYWkiLCJleHAiOjE4MDg1ODcyNTMwMDAsImVtYWlsIjoiTWFyay5TaHRlcmtAYzMuYWkifQ.rko9TGzX2utP5X6cf9e7c-6OsKJICLJl9Io40moM0YJA5sKRo1DyYePN9UhftWF8u3JSfCl5lujI4Ehu1YWmlUQ1OSC0v44Gr-QLBoRzbS-3r6mpZZ5sSW5kvLzy8kfiEhlCVBQtjwKN5x0DZYwBwAKSXdkwCG6fUUhrSp7qJou9tFJxl7ftsMW1FPKL1atWc7Z4v5BA-5XkQmWvmu7oSCUE0CSzeQ3wcTqHUhwjzGwxNhpe-KelYUE25A5n7Oo2rK_fSE-OYfiiceOm-UhLEVai64_hjvnpk-A9Nfyyi6Nl7M_sNfkAuyuJZ5LVYgZOhaCEpWMTNJWJXJq4d4eFtw"
+      }
+    }
+  }
+}

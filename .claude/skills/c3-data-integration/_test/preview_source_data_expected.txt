@@ -1,0 +1,140 @@
+I'll help you preview the source data for "CanonicalWindTurbineMeasurement". Let me start by identifying the collection type, then set the inboxUrl, preview the raw data, and finally preview the transformed data.
+
+## Step 1: Identify the SourceCollection type
+
+```javascript
+SourceCollection.forName("CanonicalWindTurbineMeasurement").type().name()
+```
+
+**Result:** `FileSourceCollection`
+
+This is a FileSourceCollection. I'll use the FileSourceCollection API.
+
+## Step 2: Set the inboxUrl
+
+```javascript
+var fsc = FileSourceCollection.forName("CanonicalWindTurbineMeasurement")
+fsc.config().withInboxUrlOverride("gcs://c3--datasets/WindTurbine_1000assets_3GB/WindTurbine/CanonicalWindTurbineMeasurement/inbox/").setConfig()
+fsc.inboxUrl()
+```
+
+**Result:** `gcs://c3--datasets/WindTurbine_1000assets_3GB/WindTurbine/CanonicalWindTurbineMeasurement/inbox/`
+
+The inboxUrl is now set using the runtime override method.
+
+## Step 3: Preview the raw source data
+
+```javascript
+var fsc = FileSourceCollection.forName("CanonicalWindTurbineMeasurement");
+var sources = fsc.readObjs().first(5).collect();
+sources
+```
+
+**Result — first 5 records:**
+
+```json
+[
+  {
+    "t": "2020-12-31 23:59:31",
+    "asset": "TURBINE-22",
+    "activePower": 1612,
+    "generatorRotationSpeed": 2032,
+    "gearOilTemperature": 87.2
+  },
+  {
+    "t": "2020-12-31 23:59:31",
+    "asset": "TURBINE-48",
+    "activePower": 1964,
+    "generatorRotationSpeed": 1732,
+    "gearOilTemperature": 126
+  },
+  {
+    "t": "2020-12-31 23:59:31",
+    "asset": "TURBINE-64",
+    "activePower": 2077,
+    "generatorRotationSpeed": 1977,
+    "gearOilTemperature": 80.2
+  },
+  {
+    "t": "2020-12-31 23:59:31",
+    "asset": "TURBINE-152",
+    "activePower": 1676,
+    "generatorRotationSpeed": 1814,
+    "gearOilTemperature": 92.6
+  },
+  {
+    "t": "2020-12-31 23:59:31",
+    "asset": "TURBINE-170",
+    "activePower": 2493,
+    "generatorRotationSpeed": 1770,
+    "gearOilTemperature": 97
+  }
+]
+```
+
+The source data has 5 fields per record:
+- **t** — timestamp
+- **asset** — turbine identifier (e.g. "TURBINE-22")
+- **activePower** — active power reading
+- **generatorRotationSpeed** — generator RPM
+- **gearOilTemperature** — gear oil temperature
+
+## Step 4: Preview the transformed data
+
+Using the source records already retrieved, I'll run `transformSource` to see what the data looks like after the transform is applied:
+
+```javascript
+var result = CanonicalWindTurbineMeasurement.transformSource(sources);
+```
+
+**Result:**
+
+- **Successful:** 5 transformed objects
+- **Errors:** 0
+
+**WindTurbineMeasurement** (5 objects):
+
+```json
+[
+  {
+    "start": "2020-12-31T23:59:31",
+    "parent": { "id": "TURBINE-22_series" },
+    "activePower": 1612,
+    "generatorRotationSpeed": 2032,
+    "gearOilTemperature": 87.2
+  },
+  {
+    "start": "2020-12-31T23:59:31",
+    "parent": { "id": "TURBINE-48_series" },
+    "activePower": 1964,
+    "generatorRotationSpeed": 1732,
+    "gearOilTemperature": 126
+  },
+  {
+    "start": "2020-12-31T23:59:31",
+    "parent": { "id": "TURBINE-64_series" },
+    "activePower": 2077,
+    "generatorRotationSpeed": 1977,
+    "gearOilTemperature": 80.2
+  },
+  {
+    "start": "2020-12-31T23:59:31",
+    "parent": { "id": "TURBINE-152_series" },
+    "activePower": 1676,
+    "generatorRotationSpeed": 1814,
+    "gearOilTemperature": 92.6
+  },
+  {
+    "start": "2020-12-31T23:59:31",
+    "parent": { "id": "TURBINE-170_series" },
+    "activePower": 2493,
+    "generatorRotationSpeed": 1770,
+    "gearOilTemperature": 97
+  }
+]
+```
+
+Each source record is transformed into a `WindTurbineMeasurement` object. The transform maps:
+- `t` → `start` (parsed as DateTime)
+- `asset` → `parent.id` (with `_series` suffix)
+- `activePower`, `generatorRotationSpeed`, `gearOilTemperature` → carried through as-is

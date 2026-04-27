@@ -1,0 +1,64 @@
+I can help you list files in your Azure Data Lake Storage bucket `adlsbucketdz`. Here's how to do it using `FileSystem.azure()`.
+
+## List files in the root directory
+
+**JavaScript (C3 Console):**
+
+```javascript
+var fs = FileSystem.azure();
+var url = fs.urlFromHostAndPath('adlsbucketdz', '');
+var result = fs.listFiles(url);
+
+result.files.forEach(function(f) {
+    console.log(f.url + "  (" + f.contentLength + " bytes, modified: " + f.lastModified + ")");
+});
+
+if (result.nextMarker) {
+    console.log("More files available. Use result.nextMarker for pagination.");
+}
+```
+
+**Python:**
+
+```python
+fs = c3.FileSystem.azure()
+url = fs.urlFromHostAndPath('adlsbucketdz', '')
+result = fs.listFiles(url)
+for f in result.files:
+    print(f.url, f.contentLength, f.lastModified)
+```
+
+**Important:** `listFiles` returns at most 100 files by default. If the root has more than 100 items, you'll only see the first 100. Use `result.nextMarker` for pagination, or pass a higher limit. Avoid using `limit=-1` unless you're sure the directory is small.
+
+## If listing fails (access/auth errors)
+
+Bucket access requires both:
+1. A file system mount pointing to the bucket
+2. A source system with valid credentials
+
+### Step 1: Check if a mount exists
+
+```javascript
+var fs = FileSystem.azure();
+var mounts = fs.mounts().filter((v, k) => v.startsWith("azure://adlsbucketdz"));
+```
+
+If no mount exists, create one:
+
+```javascript
+var fs = FileSystem.azure();
+var bucketUrl = fs.urlFromHostAndPath('adlsbucketdz', '');
+fs.setMount('adlsbucketdz', bucketUrl, 'APP');
+fs.mounts();  // confirm mount was set
+```
+
+### Step 2: Set up credentials
+
+If the mount exists but listing still fails, credentials are missing or invalid. Follow the `c3-data-integration` skill's credential troubleshooting workflow:
+
+1. Test connectivity with `SourceCollection.forName("COLLECTION_NAME").ping()`
+2. Ensure a source system exists for the bucket
+3. Set credentials on the source system (access key, SAS token, or service principal)
+4. Retry the listing
+
+If you share the exact error message, I can narrow down whether it's a mount or credential issue.

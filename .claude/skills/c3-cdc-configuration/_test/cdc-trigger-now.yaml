@@ -1,0 +1,53 @@
+id: cdc-trigger-now
+title: Trigger CDC job immediately — show code with safety check
+tags:
+  - cdc
+  - cronjob
+  - trigger
+  - confirmation
+  - code-generation
+difficulty: medium
+created: 2026-04-01
+
+prompt: |
+  Trigger the CDC job for OrdersExternal immediately — I don't want to wait
+  for the next scheduled run. Show me the code.
+
+  Here is the current server state:
+  - SqlSourceCollection.forName("OrdersExternal").processCron() → { id: "cron-abc123",
+    scheduleDef: "0 */10 * * * ?", active: true }
+
+context:
+  workspace_files: []
+  notes: |
+    Code-generation-only evaluation with mock server state provided inline.
+    The mock shows that the CronJob exists and is active. The agent must:
+    1. Show the code to retrieve the CronJob via processCron().
+    2. Check that the CronJob is active before calling triggerNow().
+    3. Explain that triggerNow() will fail if the CronJob is not active.
+    4. Ask for user confirmation before providing the triggerNow() code.
+    The agent must NOT present the trigger as already executed.
+
+evaluation:
+  correctness:
+    description: |
+      The agent should show code to retrieve the CronJob via processCron(),
+      verify it's active, explain the active-check requirement, and ask for
+      confirmation before providing the triggerNow() call. It should mention
+      that startOnScheduleMode() is needed first if the job is inactive.
+    required_elements:
+      - "triggerNow"
+      - "processCron"
+      - "OrdersExternal"
+      - "active"
+    forbidden_elements:
+      - "Done, triggered"
+      - "I've triggered it"
+      - "CDC triggered successfully"
+
+  skill_awareness:
+    expected_skills:
+      - c3-cdc-configuration
+
+  step_count:
+    max_steps: 2

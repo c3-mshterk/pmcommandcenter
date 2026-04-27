@@ -1,0 +1,94 @@
+I'll walk you through the complete CDC setup for **OrdersExternal** tracking `lastModified` with a 5-minute schedule. Here is all the code you need to run, step by step.
+
+## Step 1: Create or retrieve SqlSourceSystem
+
+```javascript
+var sss = SqlSourceSystem.forName("OrdersSourceSystem");
+if (!sss) {
+    sss = SqlSourceSystem.make("OrdersSourceSystem").upsert();
+}
+```
+
+First check if the source system already exists with `forName()`. Only create it if it doesn't exist.
+
+## Step 2: Create or retrieve SqlSourceCollection with cdcOrder
+
+```javascript
+var ssc = SqlSourceCollection.forName("OrdersExternal");
+if (!ssc) {
+    ssc = SqlSourceCollection.builder()
+        .name("OrdersExternal")
+        .sourceSystem(SqlSourceSystem.forName("OrdersSourceSystem"))
+        .source(C3.type("OrdersExternal"))
+        .cdcOrder("lastModified, id")
+        .build().upsert();
+} else if (!ssc.cdcOrder()) {
+    ssc.withCdcOrder("lastModified, id").upsert(ssc);
+}
+```
+
+**cdcOrder** is set to `"lastModified, id"` — the user-specified tracking field `lastModified` plus `, id` as a tie-breaker. Note: `cdcOrder` uses C3 type field names (e.g., `lastModified`), not SQL column names (e.g., `LAST_MODIFIED`). The `schema name` annotation on the type handles the mapping.
+
+## Step 3: Create staging infrastructure
+
+CDC **requires** staging via a FileSourceSystem and FileSourceCollection:
+
+```javascript
+var fss = FileSourceSystem.forName("OrdersExternal_CDC_FSS");
+if (!fss) {
+    fss = FileSourceSystem.make("OrdersExternal_CDC_FSS").upsert();
+}
+
+var fsc = FileSourceCollection.forName("OrdersExternal_CDC_FSC");
+if (!fsc) {
+    FileSourceCollection.builder()
+        .name("OrdersExternal_CDC_FSC")
+        .sourceSystem(FileSourceSystem.forName("OrdersExternal_CDC_FSS"))
+        .source(C3.type("OrdersExternal"))
+        .build().upsert();
+}
+```
+
+## Step 4: Configure SourceCollection.Config
+
+```javascript
+SourceCollection.Config.make({
+    name: "OrdersExternal",
+    stage: true,
+    stagingMode: "FILE",
+    stageFileSourceCollectionName: "OrdersExternal_CDC_FSC",
+    processMode: "ON_SCHEDULE",
+    processSchedule: "0 */5 * * * ?"
+}).setConfig();
+```
+
+This configures:
+- **stage: true** — enables staging (required for CDC)
+- **stagingMode: "FILE"** — file-based staging
+- **stageFileSourceCollectionName** — points to the FileSourceCollection created above
+- **processMode: "ON_SCHEDULE"** — automated CDC processing
+- **processSchedule: "0 */5 * * * ?"** — every 5 minutes (C3 cron: seconds minutes hours dayOfMonth month dayOfWeek)
+
+## Step 5: Start CDC (requires your confirmation)
+
+Once you've verified the setup, run:
+
+```javascript
+SqlSourceCollection.forName("OrdersExternal").startOnScheduleMode();
+```
+
+This will create a CronJob that begins polling the external database every 5 minutes. **Please confirm before running this** — it starts a recurring job that queries the external DB on schedule.
+
+## Summary
+
+| Setting | Value |
+|---------|-------|
+| Type | `OrdersExternal` |
+| cdcOrder | `"lastModified, id"` |
+| Schedule | `0 */5 * * * ?` (every 5 minutes) |
+| Staging FSS | `OrdersExternal_CDC_FSS` |
+| Staging FSC | `OrdersExternal_CDC_FSC` |
+| processMode | `ON_SCHEDULE` |
+
+## Skills Used
+- c3-cdc-configuration

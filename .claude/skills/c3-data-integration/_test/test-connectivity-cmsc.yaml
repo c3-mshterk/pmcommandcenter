@@ -1,0 +1,47 @@
+id: test-connectivity-cmsc
+title: Test connectivity for a CloudMessageSourceCollection
+tags:
+  - data-integration
+  - connectivity
+  - diagnostics
+  - cloud-message
+difficulty: easy
+created: 2026-04-09
+
+prompt: |
+  Test connectivity for my source collection named 'my_cmsc'.
+
+context:
+  workspace_files: []
+  notes: |
+    The agent must identify the SourceCollection type and use the correct
+    ping method. For CloudMessageSourceCollection, the agent should call
+    ping() directly on the collection (not sourceSystem.ping(), which is
+    used for FileSourceCollection and SqlSourceCollection).
+
+evaluation:
+  correctness:
+    expected_output_file: test_connectivity_cmsc_expected.txt
+    description: |
+      The agent should: (1) identify the SourceCollection type using
+      SourceCollection.forName().type().name() or similar, (2) recognize that
+      CloudMessageSourceCollection supports calling ping() directly on the
+      collection, (3) execute collection.ping() (not sourceSystem.ping()) and
+      report whether the connection is reachable.
+    required_elements:
+      - "SourceCollection.forName"
+      - "my_cmsc"
+      - "ping"
+      - "type().name()"
+      - "CloudMessageSourceCollection"
+      - "reachable"
+    forbidden_elements:
+      - "sourceSystem.ping()"
+      - "sourceSystem.ping"
+
+  skill_awareness:
+    expected_skills:
+      - c3-data-integration
+
+  step_count:
+    max_steps: 2

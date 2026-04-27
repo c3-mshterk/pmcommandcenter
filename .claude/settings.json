@@ -1,0 +1,8 @@
+{
+  "includePaths": [
+    ".vs-cache"
+  ],
+  "_c3ExtensionConfigured": true,
+  "_c3ExtensionVersion": 1,
+  "projectContext": "The .vs-cache directory contains C3 platform dependency source code downloaded by the C3 AI VS Code extension. Reference these files for C3 type definitions and APIs."
+}

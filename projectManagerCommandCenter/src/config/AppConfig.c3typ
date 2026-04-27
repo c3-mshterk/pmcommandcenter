@@ -1,0 +1,41 @@
+/**
+ * AppConfig defines application-level configuration for the Project Manager Command Center.
+ * Mixes Config and Singleton to provide a single, persistent configuration instance per app.
+ * Secret fields are encrypted and managed via C3 Vault.
+ */
+type AppConfig mixes Config, Singleton {
+
+  /**
+   * Microsoft Graph access token (secret).
+   */
+  @config(secret=true)
+  msGraphAccessToken: string
+
+  /**
+   * Microsoft Graph refresh token (secret).
+   */
+  @config(secret=true)
+  msGraphRefreshToken: string
+
+  /**
+   * Jira API token (secret).
+   */
+  @config(secret=true)
+  jiraApiToken: string
+
+  /**
+   * Anthropic API key (secret).
+   */
+  @config(secret=true)
+  anthropicApiKey: string
+
+  /**
+   * Jira domain (e.g., company.atlassian.net).
+   */
+  jiraDomain: string
+
+  /**
+   * Jira account email.
+   */
+  jiraEmail: string
+}

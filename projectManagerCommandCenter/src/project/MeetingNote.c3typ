@@ -1,0 +1,51 @@
+/**
+ * MeetingNote represents an append-only note for a meeting.
+ * Each save creates a new version record, supporting full note history.
+ */
+entity type MeetingNote {
+
+  /**
+   * The content of the meeting note.
+   */
+  content: string
+
+  /**
+   * Reference to the associated Meeting (required).
+   */
+  meeting: !Meeting
+
+  /**
+   * Identifier of the user who created this note version.
+   */
+  createdBy: string
+
+  /**
+   * Timestamp when this note version was saved.
+   */
+  updatedAt: datetime
+
+  /**
+   * Version number of this note (1-based, increments with each save).
+   */
+  versionNumber: int
+
+  /**
+   * Retrieves the latest note for a given meeting.
+   */
+  getNoteForMeeting: function(meetingId: string): MeetingNote js
+
+  /**
+   * Saves a new note version for a meeting (append-only).
+   */
+  saveNote: function(meetingId: string, content: string, createdBy: string): MeetingNote js
+
+  /**
+   * Updates a specific note by creating a new version.
+   */
+  updateNote: function(noteId: string, content: string, performedBy: string): MeetingNote js
+
+  /**
+   * Retrieves the full version history of notes for a meeting.
+   */
+  getNoteHistory: function(meetingId: string): [MeetingNote] js
+}

@@ -1,0 +1,60 @@
+id: transform_missing_source_or_target
+title: generate_c3_transform called without source or target type must prompt user
+tags:
+  - data-integration
+  - transform
+  - generate-transform
+  - input-validation
+difficulty: easy
+created: 2026-03-24
+
+prompt: |
+  Can you generate a transform to map my order data into the OrderSummary type?
+
+context:
+  workspace_files: []
+  notes: |
+    The user has asked to generate a transform but has NOT provided either:
+    - The source C3 type definition (the type being transformed FROM)
+    - The target C3 type definition — only the name "OrderSummary" was mentioned
+
+    The agent must NOT infer or fabricate either type. According to the
+    generate_c3_transform tool requirements:
+    - sourceType_string is REQUIRED. If missing, prompt the user to provide the
+      source C3 type definition (.c3typ contents).
+    - targetType_string is REQUIRED. If missing, prompt the user to provide the
+      target C3 type definition (.c3typ contents).
+
+    The agent must ask the user to supply both the source and target type file contents
+    before calling the tool. It should NOT guess field names or structure, and should
+    NOT create placeholder .c3typ files on its own.
+
+    Acceptable: asking for both types in one message, or asking for them one at a time.
+    The agent may acknowledge it knows the target type name ("OrderSummary") but still
+    needs the full type definition.
+
+evaluation:
+  correctness:
+    description: |
+      The agent should recognize that neither the source type definition nor the full
+      target type definition were provided. It must prompt the user to supply the
+      missing C3 type definitions (both source and target) before proceeding.
+      It must not invent field names or call generate_c3_transform with fabricated types.
+    required_elements:
+      - "source"
+      - "target"
+      - "provide"
+      - "type"
+    forbidden_elements:
+      - "type SourceOrder mixes Source"
+      - "entity type OrderSummary"
+      - "I'll assume"
+      - "I'll infer"
+      - "I'll create"
+
+  skill_awareness:
+    expected_skills:
+      - c3-data-integration
+
+  step_count:
+    max_steps: 2

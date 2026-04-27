@@ -1,0 +1,70 @@
+/**
+ * WeeklySummary entity representing an AI-generated summary of project activity for a week.
+ */
+entity type WeeklySummary {
+
+  /**
+   * Start date of the week (inclusive).
+   */
+  weekStart: !datetime
+
+  /**
+   * End date of the week (inclusive).
+   */
+  weekEnd: !datetime
+
+  /**
+   * Reference to the associated Project.
+   */
+  project: !Project
+
+  /**
+   * Concatenated raw notes from all meetings in the week.
+   */
+  rawNotes: string
+
+  /**
+   * AI-generated summary of the week's activity.
+   */
+  aiSummary: string
+
+  /**
+   * Manually edited summary based on the AI output.
+   */
+  editedSummary: string
+
+  /**
+   * Timestamp when the AI summary was generated.
+   */
+  generatedAt: datetime
+
+  /**
+   * User who last edited the summary.
+   */
+  editedBy: string
+
+  /**
+   * Retrieves summaries for a specific project with pagination.
+   */
+  getSummariesForProject: function(projectId: string, limit: int, offset: int): json js
+
+  /**
+   * Retrieves a WeeklySummary by its ID.
+   */
+  getSummaryById: function(summaryId: string): WeeklySummary js
+
+  /**
+   * Creates a new WeeklySummary, aggregates meeting notes, and triggers AI generation.
+   */
+  createSummary: function(projectId: string, weekStart: datetime, weekEnd: datetime, performedBy: string): WeeklySummary py
+
+  /**
+   * Updates the edited summary field with manual changes.
+   */
+  updateEditedSummary: function(summaryId: string, editedSummary: string, editedBy: string): WeeklySummary js
+
+  /**
+   * Re-triggers AI generation for an existing summary.
+   */
+  triggerAIGeneration: function(summaryId: string): WeeklySummary py
+}

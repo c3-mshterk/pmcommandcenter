@@ -1,0 +1,30 @@
+/**
+ * OutlookIntegration entity type for syncing Outlook calendar events into Meeting records.
+ * Supports two flows:
+ *   1. Direct Graph API sync (requires msGraphAccessToken in AppConfig)
+ *   2. MCP-powered sync via syncCalendarEvents (pre-fetched events passed as JSON)
+ */
+entity type OutlookIntegration {
+
+  /**
+   * Fetches Outlook calendar events for the given week and upserts them as Meeting records.
+   * Requires msGraphAccessToken (and optionally msGraphRefreshToken) set in AppConfig.
+   *
+   * @param projectId The project identifier.
+   * @param weekStart The start datetime of the week.
+   * @param weekEnd The end datetime of the week.
+   * @return List of Meeting records upserted from Outlook events.
+   */
+  fetchCalendarEvents: function(projectId: string, weekStart: datetime, weekEnd: datetime): [Meeting] py
+
+  /**
+   * Upserts pre-fetched Outlook calendar events (e.g. from Microsoft 365 MCP) as Meeting records.
+   * Events should be in Microsoft Graph calendarView format with fields:
+   *   id, subject, start.dateTime, end.dateTime, attendees, body.content.
+   *
+   * @param projectId The project identifier to associate meetings with.
+   * @param events JSON array of Outlook event objects.
+   * @return List of Meeting records created or updated.
+   */
+  syncCalendarEvents: function(projectId: string, events: json): [Meeting] py
+}

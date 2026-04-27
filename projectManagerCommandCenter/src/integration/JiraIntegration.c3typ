@@ -1,0 +1,19 @@
+/**
+ * JiraIntegration entity type for interacting with Jira via Atlassian REST API v3.
+ */
+entity type JiraIntegration {
+
+  /**
+   * Fetches all issues in the active sprint for the given project's Jira configuration.
+   * @param projectId The C3 Project ID (used to look up jiraProjectKey and jiraBoardId).
+   * @return JSON containing sprint info and list of issues.
+   */
+  fetchSprintTickets: function(projectId: string): json py
+
+  /**
+   * Creates a Jira issue from the given ActionItem and returns the created issue details.
+   * @param actionItemId The ID of the ActionItem to convert into a Jira issue.
+   * @return JSON containing the created issue key and url.
+   */
+  createTicket: function(actionItemId: string): json py
+}

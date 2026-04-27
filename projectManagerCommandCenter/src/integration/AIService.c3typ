@@ -1,0 +1,26 @@
+/**
+ * AIService entity type providing AI-powered operations using the Anthropic API.
+ */
+entity type AIService {
+
+  /**
+   * Generates an AI summary from rawNotes in a WeeklySummary record.
+   * @param summaryId The ID of the WeeklySummary to generate.
+   * @return The updated WeeklySummary with aiSummary and generatedAt populated.
+   */
+  generateWeeklySummary: function(summaryId: string): WeeklySummary py
+
+  /**
+   * Extracts action items from a MeetingNote using AI and creates ActionItem records.
+   * @param noteId The ID of the MeetingNote to process.
+   * @return A list of newly created ActionItems with status Pending.
+   */
+  extractActionItems: function(noteId: string): [ActionItem] py
+
+  /**
+   * Generates an AI draft executive memo from sprint and summary data.
+   * @param memoId The ID of the ExecutiveMemo to generate a draft for.
+   * @return The updated ExecutiveMemo with aiDraft populated.
+   */
+  generateMemo: function(memoId: string): ExecutiveMemo py
+}

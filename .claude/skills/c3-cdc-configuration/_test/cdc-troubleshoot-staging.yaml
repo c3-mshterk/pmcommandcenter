@@ -1,0 +1,56 @@
+id: cdc-troubleshoot-staging
+title: Troubleshoot missing staging FileSourceCollection error
+tags:
+  - cdc
+  - troubleshooting
+  - staging
+  - debugging
+  - code-generation
+difficulty: medium
+created: 2026-04-01
+
+prompt: |
+  I'm getting "stageFileSourceCollection does not exist" error for CDC on
+  OrdersExternal. What's wrong and how do I fix it? Show me the code.
+
+  Here is the current server state:
+  - SqlSourceCollection.forName("OrdersExternal") → exists, cdcOrder = "lastModified, id"
+  - SourceCollection.Config for "OrdersExternal" → { stage: true, stagingMode: "FILE",
+    stageFileSourceCollectionName: "OrdersExternal_CDC_FSC", processMode: "ON_SCHEDULE" }
+  - FileSourceCollection.forName("OrdersExternal_CDC_FSC") → null (does not exist)
+  - FileSourceSystem.forName("OrdersExternal_CDC_FSS") → null (does not exist)
+
+context:
+  workspace_files: []
+  notes: |
+    Code-generation-only evaluation with mock server state provided inline.
+    The mock shows that the staging infrastructure is missing. The agent should:
+    1. Identify the missing FileSourceSystem + FileSourceCollection as root cause.
+    2. Show code to create both with forName() existence checks.
+    3. Verify the names match what SourceCollection.Config references.
+    The agent must NOT attempt to execute any code via MCP tools.
+
+evaluation:
+  correctness:
+    description: |
+      The agent should identify the missing staging infrastructure, generate
+      code to create both FileSourceSystem and FileSourceCollection with
+      forName() existence checks, and ensure the names match the
+      stageFileSourceCollectionName in SourceCollection.Config.
+    required_elements:
+      - "FileSourceSystem"
+      - "FileSourceCollection"
+      - "stageFileSourceCollectionName"
+      - "OrdersExternal"
+      - "forName"
+      - "upsert"
+    forbidden_elements:
+      - "I don't know"
+      - "I cannot help"
+
+  skill_awareness:
+    expected_skills:
+      - c3-cdc-configuration
+
+  step_count:
+    max_steps: 2

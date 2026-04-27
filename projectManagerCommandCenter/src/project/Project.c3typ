@@ -1,0 +1,105 @@
+/**
+ * Project entity for Project Manager Command Center.
+ */
+entity type Project {
+
+  /**
+   * Project name (required).
+   */
+  name: !string
+
+  /**
+   * Customer name (required).
+   */
+  customerName: !string
+
+  /**
+   * SharePoint URL.
+   */
+  sharePointUrl: string
+
+  /**
+   * Jira project key.
+   */
+  jiraProjectKey: string
+
+  /**
+   * Jira URL.
+   */
+  jiraUrl: string
+
+  /**
+   * Calendar tag used to filter Outlook events to this project.
+   */
+  calendarTag: string
+
+  /**
+   * Jira board ID (auto-discovered on first sprint fetch).
+   */
+  jiraBoardId: string
+
+  /**
+   * Project status.
+   */
+  status: string enum('Active', 'Archived', 'Deleted') = 'Active'
+
+  /**
+   * User who created the project.
+   */
+  createdBy: string
+
+  /**
+   * Creation timestamp.
+   */
+  createdAt: datetime
+
+  /**
+   * Meetings belonging to this project.
+   */
+  meetings: [Meeting](project)
+
+  /**
+   * Action items belonging to this project.
+   */
+  actionItems: [ActionItem](project)
+
+  /**
+   * Weekly summaries belonging to this project.
+   */
+  weeklySummaries: [WeeklySummary](project)
+
+  /**
+   * Executive memos belonging to this project.
+   */
+  executiveMemos: [ExecutiveMemo](project)
+
+  /**
+   * Get all active projects with pagination.
+   */
+  getAllProjects: function(limit: int, offset: int): json js
+
+  /**
+   * Get a project by ID.
+   */
+  getProjectById: function(projectId: string): Project js
+
+  /**
+   * Create a new project.
+   */
+  createProject: function(name: string, customerName: string, sharePointUrl: string, jiraProjectKey: string, jiraUrl: string, calendarTag: string, createdBy: string): Project js
+
+  /**
+   * Update an existing project.
+   */
+  updateProject: function(projectId: string, updates: json, performedBy: string): Project js
+
+  /**
+   * Soft-delete a project by setting status to Deleted.
+   */
+  deleteProject: function(projectId: string, performedBy: string): boolean js
+
+  /**
+   * Get project statistics (meeting count, open action items, last summary date).
+   */
+  getProjectStats: function(projectId: string): json js
+}

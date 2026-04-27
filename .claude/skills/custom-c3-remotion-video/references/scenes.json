@@ -1,0 +1,50 @@
+{
+  "name": "my-app-demo",
+  "voice": "George",
+  "character": "narrator",
+  "model": "eleven_multilingual_v2",
+  "scenes": [
+    {
+      "id": "titleBrand",
+      "text": "Introducing our intelligent platform, powered by C3 AI.",
+      "duration": 5,
+      "character": "narrator"
+    },
+    {
+      "id": "problemStatement",
+      "text": "Traditional approaches can't keep up with today's complexity. You need AI-powered insights to stay ahead.",
+      "duration": 8,
+      "character": "dramatic"
+    },
+    {
+      "id": "featureOne",
+      "text": "With real-time analytics, see what's happening across your entire operation at a glance.",
+      "duration": 7,
+      "character": "expert"
+    },
+    {
+      "id": "featureTwo",
+      "text": "Predictive intelligence helps you anticipate issues before they impact your business.",
+      "duration": 7,
+      "character": "expert"
+    },
+    {
+      "id": "featureThree",
+      "text": "Automated recommendations turn insights into action with a single click.",
+      "duration": 6,
+      "character": "salesperson"
+    },
+    {
+      "id": "resultsMetrics",
+      "text": "Organizations using our platform see dramatic improvements in efficiency and decision-making speed.",
+      "duration": 7,
+      "character": "narrator"
+    },
+    {
+      "id": "closingCTA",
+      "text": "Ready to transform your operations? Let's talk.",
+      "duration": 4,
+      "character": "calm"
+    }
+  ]
+}

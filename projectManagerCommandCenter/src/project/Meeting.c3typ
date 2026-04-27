@@ -1,0 +1,71 @@
+/**
+ * Meeting entity representing scheduled meetings within a project.
+ * Meetings are upserted from Outlook calendar sync (keyed on outlookEventId).
+ */
+entity type Meeting {
+
+  /**
+   * Title of the meeting (required).
+   */
+  title: !string
+
+  /**
+   * Start time of the meeting (required).
+   */
+  startTime: !datetime
+
+  /**
+   * End time of the meeting.
+   */
+  endTime: datetime
+
+  /**
+   * Attendees as JSON array of objects with name, email, and role.
+   */
+  attendees: json
+
+  /**
+   * Meeting agenda or description.
+   */
+  agenda: string
+
+  /**
+   * Outlook event ID for idempotent sync.
+   */
+  outlookEventId: string
+
+  /**
+   * Reference to the associated Project (required).
+   */
+  project: !Project
+
+  /**
+   * Fetch meetings for a given project with pagination.
+   */
+  getMeetingsForProject: function(projectId: string, limit: int, offset: int): json js
+
+  /**
+   * Fetch a single meeting by ID with related data.
+   */
+  getMeetingById: function(meetingId: string): Meeting js
+
+  /**
+   * Create a new meeting.
+   */
+  createMeeting: function(projectId: string, title: string, startTime: datetime, endTime: datetime, attendees: json, agenda: string, outlookEventId: string, performedBy: string): Meeting js
+
+  /**
+   * Update an existing meeting.
+   */
+  updateMeeting: function(meetingId: string, updates: json, performedBy: string): Meeting js
+
+  /**
+   * Delete a meeting by ID.
+   */
+  deleteMeeting: function(meetingId: string, performedBy: string): boolean js
+
+  /**
+   * Fetch meetings within a specific date range for a project.
+   */
+  getMeetingsInRange: function(projectId: string, weekStart: datetime, weekEnd: datetime): [Meeting] js
+}

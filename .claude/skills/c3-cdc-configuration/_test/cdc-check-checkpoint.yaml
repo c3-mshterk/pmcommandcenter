@@ -1,0 +1,48 @@
+id: cdc-check-checkpoint
+title: Show how to inspect the current CDC checkpoint
+tags:
+  - cdc
+  - checkpoint
+  - code-generation
+difficulty: easy
+created: 2026-04-01
+
+prompt: |
+  How do I check the current CDC checkpoint for OrdersExternal?
+  What are the last watermark values?
+  Just show me the code — do not execute it.
+
+context:
+  workspace_files: []
+  notes: |
+    Code-generation-only evaluation — no live C3 server access.
+    The agent should produce the JavaScript code to inspect the CDC checkpoint
+    and explain the output structure. It must cover:
+    1. Retrieving the checkpoint via cdcCheckpoint().
+    2. Accessing the value map via ckpt.value().
+    3. Explaining what the values represent (last watermark per cdcOrder field).
+    4. Handling the null-checkpoint case (no checkpoint = full load on next run).
+    The agent must NOT attempt to execute any code via MCP tools.
+
+evaluation:
+  correctness:
+    description: |
+      The agent should provide JavaScript code using
+      SqlSourceCollection.forName("OrdersExternal").cdcCheckpoint() and
+      ckpt.value() to inspect the watermark. It should explain that a null
+      checkpoint means the next CDC run will perform a full initial load.
+    required_elements:
+      - "SqlSourceCollection.forName"
+      - "OrdersExternal"
+      - "cdcCheckpoint"
+      - "value"
+    forbidden_elements:
+      - "I don't know"
+      - "I cannot"
+
+  skill_awareness:
+    expected_skills:
+      - c3-cdc-configuration
+
+  step_count:
+    max_steps: 2

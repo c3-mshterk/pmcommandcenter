@@ -1,0 +1,85 @@
+/**
+ * ExecutiveMemo entity for storing executive-level project status memos.
+ */
+entity type ExecutiveMemo {
+
+  /**
+   * Title of the memo (required).
+   */
+  title: !string
+
+  /**
+   * Start date of the week this memo covers.
+   */
+  weekStart: datetime
+
+  /**
+   * End date of the week this memo covers.
+   */
+  weekEnd: datetime
+
+  /**
+   * Reference to the associated Project (required).
+   */
+  project: !Project
+
+  /**
+   * Main content of the memo (user-edited).
+   */
+  content: string
+
+  /**
+   * AI-generated draft content.
+   */
+  aiDraft: string
+
+  /**
+   * Status of the memo (default: Draft).
+   */
+  status: string enum('Draft', 'Finalized') = 'Draft'
+
+  /**
+   * Timestamp when the memo was created.
+   */
+  createdAt: datetime
+
+  /**
+   * Timestamp when the memo was last updated.
+   */
+  updatedAt: datetime
+
+  /**
+   * Identifier of the user who created the memo.
+   */
+  createdBy: string
+
+  /**
+   * Retrieves memos for a specific project with pagination.
+   */
+  getMemosForProject: function(projectId: string, limit: int, offset: int): json js
+
+  /**
+   * Retrieves a memo by its ID.
+   */
+  getMemoById: function(memoId: string): ExecutiveMemo js
+
+  /**
+   * Creates a new memo and triggers AI draft generation.
+   */
+  createMemo: function(projectId: string, title: string, weekStart: datetime, weekEnd: datetime, createdBy: string): ExecutiveMemo py
+
+  /**
+   * Updates the content of an existing memo.
+   */
+  updateMemo: function(memoId: string, content: string, performedBy: string): ExecutiveMemo js
+
+  /**
+   * Finalizes a memo, locking it from further edits.
+   */
+  finalizeMemo: function(memoId: string, performedBy: string): ExecutiveMemo js
+
+  /**
+   * Regenerates the AI draft for an existing memo.
+   */
+  generateAIDraft: function(memoId: string): ExecutiveMemo py
+}

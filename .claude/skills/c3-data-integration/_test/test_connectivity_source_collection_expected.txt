@@ -1,0 +1,62 @@
+## Agent Response: Test Connectivity for FileSourceCollection
+
+I'll help you test connectivity for the source collection 'CanonicalWindTurbineMeasurement'. First, I need to identify the collection type to determine the correct ping method.
+
+### Step 1: Identify the SourceCollection Type
+
+```javascript
+coll = SourceCollection.forName("CanonicalWindTurbineMeasurement")
+output = []
+output.push("Collection Name: " + coll.name)
+output.push("Collection Type: " + coll.type().name())
+output
+```
+
+**Result:**
+```
+[Collection Name: CanonicalWindTurbineMeasurement, Collection Type: FileSourceCollection]
+```
+
+The collection is a `FileSourceCollection`. For file and SQL source collections, I need to call `ping()` on the associated `sourceSystem` rather than on the collection itself (collection-level `ping()` is only supported for `CloudMessageSourceCollection`).
+
+### Step 2: Test Connectivity Using sourceSystem.ping()
+
+```javascript
+coll = SourceCollection.forName("CanonicalWindTurbineMeasurement")
+result = coll.sourceSystem.ping()
+output = []
+output.push("Source System: " + coll.sourceSystem.name)
+output.push("Reachable: " + result.reachable)
+if (result.reachable) {
+    output.push("Status: Ping successful - credentials working")
+} else {
+    output.push("Status: Ping failed")
+    output.push("Error: " + result.errorMsg)
+}
+output
+```
+
+**Result:**
+```
+[Source System: WindTurbine, Reachable: true, Status: Ping successful - credentials working]
+```
+
+---
+
+## Connectivity Test Results
+
+**Source Collection:** `CanonicalWindTurbineMeasurement`
+**Collection Type:** `FileSourceCollection`
+**Source System:** `WindTurbine`
+
+| Check | Result |
+|-------|--------|
+| Source System Ping | ✓ Reachable |
+| Credentials | ✓ Valid |
+
+The connectivity test passed successfully. The `FileSourceSystem` named "WindTurbine" is reachable and credentials are working properly.
+
+---
+
+## Skills Used
+- c3-data-integration

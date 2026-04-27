@@ -1,0 +1,56 @@
+id: cdc-troubleshoot-cdcorder
+title: Troubleshoot cdcOrder not set error — explain cause and fix
+tags:
+  - cdc
+  - troubleshooting
+  - debugging
+  - code-generation
+difficulty: medium
+created: 2026-04-01
+
+prompt: |
+  I'm getting "cdcOrder not set" error when starting CDC for OrdersExternal.
+  How do I fix it? Show me the code.
+
+  Here is the current server state:
+  - SqlSourceCollection.forName("OrdersExternal") → exists, cdcOrder() returns null
+  - SourceCollection.Config for "OrdersExternal" → { stage: true, stagingMode: "FILE",
+    stageFileSourceCollectionName: "OrdersExternal_CDC_FSC", processMode: "ON_SCHEDULE",
+    processSchedule: "0 */5 * * * ?" }
+
+context:
+  workspace_files: []
+  notes: |
+    Code-generation-only evaluation with mock server state provided inline.
+    The root cause is that cdcOrder is NOT set on the SqlSourceCollection
+    entity even though the Config is correct. The agent should:
+    1. Identify that cdcOrder must be set on the SqlSourceCollection, not just config.
+    2. Show code to check: SqlSourceCollection.forName("OrdersExternal").cdcOrder()
+    3. Show the fix: ssc.withCdcOrder("lastModified, id").upsert(ssc)
+    4. Mention that cdcOrder uses C3 type field names, not SQL column names.
+    5. Mention appending ", id" as tie-breaker.
+
+evaluation:
+  correctness:
+    description: |
+      The agent should identify that cdcOrder must be set on the
+      SqlSourceCollection entity (not just in config), show how to check
+      the current value, and fix with withCdcOrder().upsert(). It should
+      mention using C3 field names and appending ", id" as tie-breaker.
+    required_elements:
+      - "cdcOrder"
+      - "SqlSourceCollection"
+      - "OrdersExternal"
+      - "withCdcOrder"
+      - "upsert"
+      - ", id"
+    forbidden_elements:
+      - "I don't know"
+      - "I cannot help"
+
+  skill_awareness:
+    expected_skills:
+      - c3-cdc-configuration
+
+  step_count:
+    max_steps: 2
